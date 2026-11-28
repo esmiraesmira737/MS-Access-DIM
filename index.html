@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MS Access • Тренажер ГЭЦ (DİM) — Информатика (Русский сектор)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+            mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"]
+          },
+          colors: {
+            navy: {
+              50: "#eff4fa",
+              100: "#dce7f4",
+              600: "#1e40af",
+              700: "#1a365d",
+              800: "#122847",
+              900: "#0b192e",
+              950: "#06101f"
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Плавная прокрутка и аккуратные полосы прокрутки для таблиц */
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.7);
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-200">
+  <!-- ==================== ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Логотип и название -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-navy-800 dark:bg-navy-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-navy-900 dark:text-white truncate">
+              MS Access • Тренажер ГЭЦ
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-navy-50 text-navy-700 dark:bg-navy-900 dark:text-blue-300 border border-navy-100 dark:border-navy-700">
+              DİM • Русский сектор
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            Базы данных: теория, запросы, сортировка и фильтрация
+          </p>
+        </div>
+      </div>
+
+      <!-- Кнопки действий -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-start-exam"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer"
+          title="Запустить симуляцию экзамена ГЭЦ (10 вопросов, 15 минут)"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15 15"></polyline>
+          </svg>
+          <span class="hidden md:inline">Экзамен ГЭЦ</span>
+          <span class="md:hidden">Экзамен</span>
+        </button>
+
+        <button
+          id="btn-open-builder"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-navy-800 hover:bg-navy-900 dark:bg-blue-600 dark:hover:bg-blue-700 text-white shadow-sm transition cursor-pointer"
+          title="Создать свой вопрос или импортировать/экспортировать базу JSON"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span class="hidden sm:inline">Добавить вопрос</span>
+          <span class="sm:hidden">Создать</span>
+        </button>
+
+        <button
+          id="btn-theme-toggle"
+          type="button"
+          class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+          aria-label="Переключить тему оформления"
+          title="Переключить светлую/тёмную тему"
+        >
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO И ТРЕКЕР ПРОГРЕССА ==================== -->
+  <section id="hero-section" class="bg-gradient-to-br from-navy-900 via-navy-800 to-slate-900 text-white border-b border-navy-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-blue-100 mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Подготовка к вступительным экзаменам в ВУЗы Азербайджана
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Освойте базы данных MS Access на 100%
+          </h2>
+          <p class="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
+            Изучите шпаргалку по стандарту ГЭЦ, отработайте теоретические тесты (A–E) и потренируйтесь читать сложные запросы с сортировкой,
+            <code class="font-mono text-emerald-300 bg-white/10 px-1.5 py-0.5 rounded text-xs">AND / OR / NOT</code>,
+            <code class="font-mono text-emerald-300 bg-white/10 px-1.5 py-0.5 rounded text-xs">Between</code> и
+            <code class="font-mono text-emerald-300 bg-white/10 px-1.5 py-0.5 rounded text-xs">Like</code> прямо по таблицам.
+          </p>
+        </div>
+
+        <!-- Карточки трекера прогресса -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0 lg:min-w-[420px]">
+          <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3.5 sm:p-4">
+            <div class="text-xs text-slate-300 font-medium">Счет</div>
+            <div id="stat-score" class="mt-1 text-xl sm:text-2xl font-extrabold font-mono text-white">0 / 0</div>
+            <div id="stat-accuracy" class="mt-0.5 text-[11px] text-emerald-300">Точность: 0%</div>
+          </div>
+          <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3.5 sm:p-4">
+            <div class="text-xs text-slate-300 font-medium">Серия (Streak)</div>
+            <div id="stat-streak" class="mt-1 text-xl sm:text-2xl font-extrabold font-mono text-amber-300">0</div>
+            <div id="stat-best-streak" class="mt-0.5 text-[11px] text-slate-300">Рекорд: 0</div>
+          </div>
+          <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3.5 sm:p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs text-slate-300 font-medium">
+                <span>Прогресс</span>
+                <span id="stat-progress-pct" class="font-mono text-white">0%</span>
+              </div>
+              <div class="mt-2 h-2 w-full rounded-full bg-white/15 overflow-hidden">
+                <div id="stat-progress-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+            <button
+              id="btn-reset-progress"
+              type="button"
+              class="mt-2 text-left text-[11px] text-slate-300 hover:text-white underline underline-offset-2 cursor-pointer"
+            >
+              Сбросить прогресс
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ПАНЕЛЬ РЕЖИМА ЭКЗАМЕНА (скрыта по умолчанию) ==================== -->
+  <div id="exam-banner" class="hidden bg-navy-800 dark:bg-slate-900 border-b border-navy-700 dark:border-slate-800 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold uppercase tracking-wider">
+          Режим экзамена ГЭЦ
+        </span>
+        <span id="exam-progress-text" class="text-sm text-slate-200 font-medium">
+          Отвечено: 0 из 10
+        </span>
+      </div>
+      <div class="flex items-center gap-3">
+        <div id="exam-timer-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-white/15 font-mono text-base font-bold text-white">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15 15"></polyline>
+          </svg>
+          <span id="exam-timer">15:00</span>
+        </div>
+        <button
+          id="btn-finish-exam"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
+        >
+          Завершить экзамен
+        </button>
+        <button
+          id="btn-exit-exam"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-slate-200 transition cursor-pointer"
+        >
+          Выйти
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ВКЛАДКИ НАВИГАЦИИ ==================== -->
+  <nav id="main-tabs-nav" class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex overflow-x-auto no-scrollbar gap-1 sm:gap-2 py-2" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          data-tab="theory"
+          class="tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          Теория и Шпаргалка
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-tab="theory-quiz"
+          class="tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+          Теоретические тесты
+          <span id="badge-theory-count" class="px-2 py-0.5 text-xs rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono">0</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-tab="table-quiz"
+          class="tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="3" y1="15" x2="21" y2="15"></line>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+          Практические задания по таблицам
+          <span id="badge-table-count" class="px-2 py-0.5 text-xs rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ---------- ВКЛАДКА 1: ТЕОРИЯ И ШПАРГАЛКА ---------- -->
+    <section id="view-theory" class="space-y-8 fade-in">
+      <!-- Блок 1: Основные понятия РБД -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-8 h-8 rounded-lg bg-navy-100 dark:bg-navy-900 text-navy-800 dark:text-blue-300 flex items-center justify-center font-bold text-sm">01</span>
+          <h3 class="text-xl font-bold text-navy-900 dark:text-white">Основные понятия реляционных баз данных (РБД)</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs font-bold uppercase tracking-wider text-navy-700 dark:text-blue-400">Таблица (Отношение)</div>
+            <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+              Основной объект MS Access для хранения однотипных данных в виде строк и столбцов. В файле базы данных <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1 rounded">.accdb</code> (.mdb) хранит все сведения.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs font-bold uppercase tracking-wider text-navy-700 dark:text-blue-400">Поле (Столбец / Атрибут)</div>
+            <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+              Вертикальный столбец таблицы, определяющий одну характеристику объекта (например, <code class="font-mono text-xs">Фамилия</code>, <code class="font-mono text-xs">Балл</code>). Все значения одного поля имеют <strong>одинаковый тип данных</strong>.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs font-bold uppercase tracking-wider text-navy-700 dark:text-blue-400">Запись (Строка / Кортеж)</div>
+            <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+              Горизонтальная строка таблицы, содержащая набор значений разных полей об одном конкретном объекте. <em>Важно для ГЭЦ: строка заголовков записью не является!</em>
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Ключевое поле (Primary Key)</div>
+            <p class="mt-1.5 text-sm text-slate-700 dark:text-slate-300">
+              Поле (или комбинация полей — <strong>составной ключ</strong>), которое <strong>уникально</strong> определяет каждую запись. Не может повторяться и не может быть пустым (<code class="font-mono text-xs">Null</code>).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Блок 2: Типы данных MS Access -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-navy-100 dark:bg-navy-900 text-navy-800 dark:text-blue-300 flex items-center justify-center font-bold text-sm">02</span>
+            <h3 class="text-xl font-bold text-navy-900 dark:text-white">Типы данных MS Access (Справочник ГЭЦ)</h3>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
+            Частый вопрос на экзамене!
+          </span>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar rounded-xl border border-slate-200 dark:border-slate-700">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-navy-900 text-white">
+                <th class="px-4 py-3 font-semibold">Тип данных</th>
+                <th class="px-4 py-3 font-semibold">Назначение и размер</th>
+                <th class="px-4 py-3 font-semibold">Примеры полей (Ловушки ГЭЦ)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                <td class="px-4 py-3 font-semibold text-navy-800 dark:text-blue-300 whitespace-nowrap">Текстовый</td>
+                <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Короткий текст (до <strong>255</strong> символов). Длинный текст / МЕМО — до <strong>65 535</strong> символов.</td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-700 dark:text-slate-300">ФИО, Город, <strong>Телефон (+994...)</strong>, <strong>Индекс (AZ1000)</strong>, Номер паспорта</td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                <td class="px-4 py-3 font-semibold text-navy-800 dark:text-blue-300 whitespace-nowrap">Числовой</td>
+                <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Целые и вещественные числа, над которыми выполняются <strong>арифметические операции</strong>.</td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-700 dark:text-slate-300">Возраст, Балл, Количество, Площадь, Стаж</td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                <td class="px-4 py-3 font-semibold text-navy-800 dark:text-blue-300 whitespace-nowrap">Дата/время</td>
+                <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Календарные даты и время суток (8 байт). Позволяет корректную хронологическую сортировку.</td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-700 dark:text-slate-300">Дата_рождения (15.05.2008), Время_вылета</td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                <td class="px-4 py-3 font-semibold text-navy-800 dark:text-blue-300 whitespace-nowrap">Логический</td>
+                <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Одно из двух значений: <code class="font-mono text-xs">Да/Нет</code>, <code class="font-mono text-xs">Истина/Ложь</code>, <code class="font-mono text-xs">Вкл/Выкл</code>.</td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-700 dark:text-slate-300">В_наличии, Оплачено, Льгота, Зачет</td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                <td class="px-4 py-3 font-semibold text-navy-800 dark:text-blue-300 whitespace-nowrap">Денежный</td>
+                <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Денежные суммы (8 байт, высокая точность до 4 знаков после запятой без ошибок округления).</td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-700 dark:text-slate-300">Цена, Зарплата, Бюджет, Стоимость</td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                <td class="px-4 py-3 font-semibold text-navy-800 dark:text-blue-300 whitespace-nowrap">Поле объекта OLE</td>
+                <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Хранение внешних мультимедийных и офисных объектов (до 1–2 ГБ).</td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-700 dark:text-slate-300">Фотография, Аудиозапись, Диаграмма Excel, Документ Word</td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                <td class="px-4 py-3 font-semibold text-navy-800 dark:text-blue-300 whitespace-nowrap">Счетчик</td>
+                <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Уникальное целое число, автоматически увеличивающееся при добавлении новой записи (<strong>нельзя изменять вручную</strong>).</td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-700 dark:text-slate-300">ID, Код_записи, Таб_номер (идеален для Primary Key)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Блок 3: Связи и Операторы запросов -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Связи -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <span class="w-8 h-8 rounded-lg bg-navy-100 dark:bg-navy-900 text-navy-800 dark:text-blue-300 flex items-center justify-center font-bold text-sm">03</span>
+            <h3 class="text-xl font-bold text-navy-900 dark:text-white">Типы связей между таблицами</h3>
+          </div>
+          <div class="space-y-3">
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-navy-900 dark:text-white">Один к одному</span>
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-navy-800 text-white">1 : 1</span>
+              </div>
+              <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+                Каждой записи первой таблицы соответствует не более одной записи второй таблицы (и наоборот). Пример: <em>Гражданин ↔ Удостоверение личности</em>.
+              </p>
+            </div>
+            <div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-emerald-900 dark:text-emerald-300">Один ко многим (самая частая)</span>
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-emerald-600 text-white">1 : ∞</span>
+              </div>
+              <p class="mt-1.5 text-sm text-slate-700 dark:text-slate-300">
+                Одной записи главной таблицы (первичный ключ) соответствует множество записей подчиненной таблицы (внешний ключ). Пример: <em>Школа ↔ Ученики</em> или <em>Автор ↔ Книги</em>.
+              </p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-navy-900 dark:text-white">Многие ко многим</span>
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-slate-700 text-white">∞ : ∞</span>
+              </div>
+              <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+                Многим записям первой таблицы соответствуют многие записи второй. В MS Access реализуется через <strong>промежуточную (связующую) таблицу</strong> с двумя связями <code class="font-mono text-xs">1 : ∞</code>. Пример: <em>Студенты ↔ Кружки</em>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Логические операторы и условия отбора -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <span class="w-8 h-8 rounded-lg bg-navy-100 dark:bg-navy-900 text-navy-800 dark:text-blue-300 flex items-center justify-center font-bold text-sm">04</span>
+            <h3 class="text-xl font-bold text-navy-900 dark:text-white">Операторы запросов и сортировка</h3>
+          </div>
+          <div class="space-y-3 text-sm">
+            <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70">
+              <div class="font-bold text-amber-900 dark:text-amber-300 mb-1">Приоритет логических операций (без скобок):</div>
+              <div class="font-mono text-xs sm:text-sm font-semibold text-amber-800 dark:text-amber-200">
+                1. ( ) Скобки &nbsp;→&nbsp; 2. NOT &nbsp;→&nbsp; 3. AND &nbsp;→&nbsp; 4. OR
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <code class="font-mono font-bold text-navy-700 dark:text-blue-400">AND / OR / NOT</code>
+                <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                  <strong>AND</strong> — оба истинны; <strong>OR</strong> — хотя бы одно; <strong>NOT</strong> — отрицание.
+                </p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <code class="font-mono font-bold text-navy-700 dark:text-blue-400">&lt; &gt; &lt;= &gt;= &lt;&gt;</code>
+                <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                  Операторы сравнения. Знак <code class="font-mono font-bold">&lt;&gt;</code> означает <strong>«не равно»</strong>.
+                </p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <code class="font-mono font-bold text-navy-700 dark:text-blue-400">Between A And B</code>
+                <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                  Значения от A до B <strong>включительно</strong> (<code class="font-mono">&gt;= A AND &lt;= B</code>).
+                </p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <code class="font-mono font-bold text-navy-700 dark:text-blue-400">Like "*..." / "?..."</code>
+                <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                  <code class="font-mono font-bold">*</code> — любое число символов; <code class="font-mono font-bold">?</code> — ровно 1 символ; <code class="font-mono font-bold">#</code> — 1 цифра.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="font-bold text-navy-900 dark:text-white mb-1">Правила сортировки (Сортировка):</div>
+              <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc list-inside">
+                <li><strong>По возрастанию (ASC):</strong> числа <code class="font-mono">0 → 9</code>, текст <code class="font-mono">А → Я</code>, даты от старых к новым.</li>
+                <li><strong>По убыванию (DESC):</strong> числа <code class="font-mono">9 → 0</code>, текст <code class="font-mono">Я → А</code>, даты от новых к старым.</li>
+                <li><strong>Многоуровневая сортировка:</strong> сначала упорядочивается первое поле, затем при одинаковых значениях первого — второе.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Призыв к практике -->
+      <div class="flex flex-wrap items-center justify-between gap-4 p-5 rounded-2xl bg-navy-50 dark:bg-navy-900/40 border border-navy-200 dark:border-navy-800">
+        <div>
+          <h4 class="font-bold text-navy-900 dark:text-white">Готовы проверить знания на практике?</h4>
+          <p class="text-sm text-slate-600 dark:text-slate-300">Переходите к теоретическим тестам или интерактивным заданиям по таблицам ГЭЦ.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="window.switchTab('theory-quiz')" class="px-4 py-2 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold transition cursor-pointer">
+            К теоретическим тестам →
+          </button>
+          <button type="button" onclick="window.switchTab('table-quiz')" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition cursor-pointer">
+            К заданиям по таблицам →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- ВКЛАДКА 2 и 3: ПРАКТИКУМ (ТЕОРИЯ / ТАБЛИЦЫ) + ЭКЗАМЕН ---------- -->
+    <section id="view-quiz" class="hidden fade-in space-y-6">
+      <!-- Верхняя панель навигации по вопросам -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h3 id="quiz-mode-title" class="text-base sm:text-lg font-bold text-navy-900 dark:text-white">
+              Теоретические тесты
+            </h3>
+            <p id="quiz-mode-subtitle" class="text-xs text-slate-500 dark:text-slate-400">
+              Режим мгновенной проверки: выберите вариант A–E для просмотра пояснения.
+            </p>
+          </div>
+          <div id="quiz-filter-controls" class="flex items-center gap-2">
+            <button
+              id="btn-clear-mode-answers"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            >
+              Пройти заново
+            </button>
+          </div>
+        </div>
+        <!-- Номера вопросов -->
+        <div id="question-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Карточка текущего вопроса -->
+      <div id="question-container" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7">
+        <!-- Рендерится динамически в app.js -->
+      </div>
+
+      <!-- Результаты экзамена ГЭЦ (рендерится после завершения экзамена) -->
+      <div id="exam-results-container" class="hidden space-y-6 fade-in"></div>
+    </section>
+  </main>
+
+  <!-- ==================== ПОДВАЛ ==================== -->
+  <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <div>
+        Тренажер по информатике ГЭЦ (DİM) • Раздел «Базы данных (MS Access)» • Русский сектор
+      </div>
+      <div>
+        Данные и пользовательские вопросы сохраняются локально в браузере (<code class="font-mono">localStorage</code>)
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ ВОПРОС И JSON ==================== -->
+  <div id="builder-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
+      <!-- Заголовок модального окна -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 bg-slate-50 dark:bg-slate-800/50">
+        <div>
+          <h3 id="builder-modal-title" class="text-lg font-bold text-navy-900 dark:text-white">
+            Конструктор вопросов (Панель преподавателя)
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Создавайте собственные задания ГЭЦ, экспортируйте или импортируйте базу в формате JSON
+          </p>
+        </div>
+        <button
+          id="btn-close-builder"
+          type="button"
+          class="p-2 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+          aria-label="Закрыть окно"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Тело модального окна -->
+      <div class="p-6 overflow-y-auto custom-scrollbar space-y-6">
+        <!-- Панель Экспорт / Импорт JSON -->
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-navy-50 dark:bg-navy-950/60 border border-navy-200 dark:border-navy-800">
+          <div class="text-xs sm:text-sm text-navy-900 dark:text-blue-200">
+            <strong>Резервное копирование и обмен:</strong>
+            <span id="bank-summary-text" class="ml-1 text-slate-600 dark:text-slate-300"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-export-json"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Экспорт JSON
+            </button>
+
+            <label
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              Импорт JSON
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+
+            <button
+              id="btn-restore-defaults"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-transparent hover:border-rose-200 dark:hover:border-rose-800 transition cursor-pointer"
+              title="Удалить пользовательские вопросы и восстановить исходную базу ГЭЦ"
+            >
+              Сбросить базу
+            </button>
+          </div>
+        </div>
+
+        <!-- Уведомление об импорте/сохранении -->
+        <div id="builder-alert" class="hidden p-3 rounded-xl text-sm font-medium"></div>
+
+        <!-- Форма добавления / редактирования вопроса -->
+        <form id="question-builder-form" class="space-y-5">
+          <input type="hidden" id="builder-edit-id" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                Тип задания
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer has-[:checked]:bg-navy-50 dark:has-[:checked]:bg-navy-900/50 has-[:checked]:border-navy-600 dark:has-[:checked]:border-blue-500 font-medium text-sm">
+                  <input type="radio" name="qType" value="theory" checked class="accent-navy-700" />
+                  Теоретический тест
+                </label>
+                <label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer has-[:checked]:bg-emerald-50 dark:has-[:checked]:bg-emerald-950/40 has-[:checked]:border-emerald-600 font-medium text-sm">
+                  <input type="radio" name="qType" value="table" class="accent-emerald-600" />
+                  Задание по таблице
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label for="builder-topic" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                Тема (необязательно)
+              </label>
+              <input
+                id="builder-topic"
+                type="text"
+                placeholder="Например: Запросы с оператором Like"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600"
+              />
+            </div>
+          </div>
+
+          <!-- Конструктор мини-таблицы (показывается только для type = 'table') -->
+          <div id="builder-table-section" class="hidden space-y-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <label for="builder-table-title" class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Название таблицы:
+                </label>
+                <input
+                  id="builder-table-title"
+                  type="text"
+                  value="Студенты"
+                  placeholder="Ученики"
+                  class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-add-col" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-navy-800 text-white hover:bg-navy-900 transition cursor-pointer">
+                  + Столбец
+                </button>
+                <button type="button" id="btn-rem-col" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition cursor-pointer">
+                  − Столбец
+                </button>
+                <button type="button" id="btn-add-row" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition cursor-pointer">
+                  + Строка
+                </button>
+                <button type="button" id="btn-rem-row" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition cursor-pointer">
+                  − Строка
+                </button>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Заполните названия полей и значения ячеек. Отметьте галочкой <span class="text-emerald-600 dark:text-emerald-400 font-semibold">«Подходит»</span> строки, удовлетворяющие условию запроса — они подсветятся при проверке ответа.
+            </p>
+
+            <div id="builder-table-grid" class="overflow-x-auto custom-scrollbar rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+              <!-- Таблица строится динамически -->
+            </div>
+          </div>
+
+          <!-- Текст вопроса -->
+          <div>
+            <label for="builder-question" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Текст вопроса (на русском языке) *
+            </label>
+            <textarea
+              id="builder-question"
+              rows="3"
+              required
+              placeholder="Введите формулировку вопроса в стиле ГЭЦ..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600"
+            ></textarea>
+          </div>
+
+          <!-- 5 вариантов ответа A-E -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Варианты ответа (A, B, C, D, E) и правильный выбор *
+              </label>
+              <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Отметьте верный вариант кружком слева</span>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <input type="radio" name="correctOpt" value="0" checked class="w-4 h-4 accent-emerald-600 cursor-pointer" title="Отметить A как правильный" />
+                <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-mono font-bold text-xs shrink-0">A</span>
+                <input type="text" data-opt-index="0" required placeholder="Вариант A" class="builder-opt-input flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600" />
+              </div>
+              <div class="flex items-center gap-2.5">
+                <input type="radio" name="correctOpt" value="1" class="w-4 h-4 accent-emerald-600 cursor-pointer" title="Отметить B как правильный" />
+                <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-mono font-bold text-xs shrink-0">B</span>
+                <input type="text" data-opt-index="1" required placeholder="Вариант B" class="builder-opt-input flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600" />
+              </div>
+              <div class="flex items-center gap-2.5">
+                <input type="radio" name="correctOpt" value="2" class="w-4 h-4 accent-emerald-600 cursor-pointer" title="Отметить C как правильный" />
+                <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-mono font-bold text-xs shrink-0">C</span>
+                <input type="text" data-opt-index="2" required placeholder="Вариант C" class="builder-opt-input flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600" />
+              </div>
+              <div class="flex items-center gap-2.5">
+                <input type="radio" name="correctOpt" value="3" class="w-4 h-4 accent-emerald-600 cursor-pointer" title="Отметить D как правильный" />
+                <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-mono font-bold text-xs shrink-0">D</span>
+                <input type="text" data-opt-index="3" required placeholder="Вариант D" class="builder-opt-input flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600" />
+              </div>
+              <div class="flex items-center gap-2.5">
+                <input type="radio" name="correctOpt" value="4" class="w-4 h-4 accent-emerald-600 cursor-pointer" title="Отметить E как правильный" />
+                <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-mono font-bold text-xs shrink-0">E</span>
+                <input type="text" data-opt-index="4" required placeholder="Вариант E" class="builder-opt-input flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Пояснение -->
+          <div>
+            <label for="builder-explanation" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Пояснение (пошаговый разбор решения) *
+            </label>
+            <textarea
+              id="builder-explanation"
+              rows="3"
+              required
+              placeholder="Объясните, почему выбранный вариант верен и какие строки таблицы подходят под условие..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600"
+            ></textarea>
+          </div>
+
+          <!-- Кнопки формы -->
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <button
+              type="button"
+              id="btn-cancel-builder"
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            >
+              Отмена
+            </button>
+            <button
+              type="submit"
+              id="btn-save-question"
+              class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer"
+            >
+              Сохранить вопрос
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== СКРИПТЫ ==================== -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
